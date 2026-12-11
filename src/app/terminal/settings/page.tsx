@@ -1,4 +1,5 @@
 import { Panel } from "@/components/execution/panels";
+import { DevnetDemoWalletImport } from "@/components/wallet/DevnetDemoWalletImport";
 import { RISK_THRESHOLDS } from "@/config/risk-thresholds";
 import COINGECKO from "@/config/coingecko.json";
 
@@ -47,8 +48,12 @@ export default function SettingsPage() {
           <dt className="text-steel">Solana RPC</dt>
           <dd className="font-mono-num">api.mainnet-beta.solana.com — public, rate-limited; wallet reads may report insufficient_data</dd>
           <dt className="text-steel">Wallet signing</dt>
-          <dd className="font-mono-num">Not supported — read-only by design</dd>
+          <dd className="font-mono-num">Client-side only via injected wallets or the Devnet Demo Wallet (import below) — the server never sees private keys</dd>
         </dl>
+      </Panel>
+
+      <Panel title="Devnet demo wallet">
+        <DevnetDemoWalletImport />
       </Panel>
 
       <Panel title={`Known Solana assets (${solanaTokens.length})`}>

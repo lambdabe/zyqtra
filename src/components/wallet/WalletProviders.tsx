@@ -10,6 +10,7 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
 import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
 import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
+import { DevnetDemoWalletAdapter } from "./DevnetDemoWalletAdapter";
 // Wallet-Standard adapters (e.g. Backpack, Glow) are merged automatically by
 // WalletProvider via @solana/wallet-standard-wallet-adapter-react — no manual
 // StandardWalletAdapter registration is needed or exported in this version.
@@ -39,7 +40,10 @@ export function WalletProviders({ children }: { children: ReactNode }) {
   const [devnet, setDevnet] = useState(false);
   const endpoint = devnet ? DEVNET_RPC : MAINNET_RPC;
 
-  const wallets = useMemo(() => [new PhantomWalletAdapter(), new SolflareWalletAdapter()], []);
+  const wallets = useMemo(
+    () => [new PhantomWalletAdapter(), new SolflareWalletAdapter(), new DevnetDemoWalletAdapter()],
+    [],
+  );
 
   return (
     <DevnetContext.Provider value={{ devnet, setDevnet, endpoint }}>
