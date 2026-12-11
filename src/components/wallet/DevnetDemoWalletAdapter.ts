@@ -72,9 +72,10 @@ export class DevnetDemoWalletAdapter extends BaseWalletAdapter {
   readyState = WalletReadyState.Installed;
 
   private _connecting = false;
+  private _keypair: Keypair | null = null;
 
   get publicKey() {
-    return readKeypair()?.publicKey ?? null;
+    return this._keypair?.publicKey ?? null;
   }
 
   get connecting(): boolean {
@@ -90,6 +91,7 @@ export class DevnetDemoWalletAdapter extends BaseWalletAdapter {
           "No devnet demo keypair imported. Go to Settings and paste a devnet keypair JSON first."
         );
       }
+      this._keypair = kp;
       this.emit("connect", kp.publicKey);
     } finally {
       this._connecting = false;
@@ -97,11 +99,12 @@ export class DevnetDemoWalletAdapter extends BaseWalletAdapter {
   }
 
   async disconnect(): Promise<void> {
+    this._keypair = null;
     this.emit("disconnect");
   }
 
   async signTransaction<T extends Transaction | VersionedTransaction>(tx: T): Promise<T> {
-    const kp = readKeypair();
+    const kp = this._keypair ?? readKeypair();
     if (!kp) throw new Error("Devnet demo wallet has no imported keypair");
     if (tx instanceof VersionedTransaction) {
       tx.sign([kp]);
