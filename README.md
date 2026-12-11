@@ -23,6 +23,30 @@ Five questions, one terminal:
 
 **Trade Brief** (`/terminal/reports`): deterministic, byte-identical 14-section report preserving inputs, data snapshot, calculation versions, warnings, and provenance; exportable as Markdown.
 
+## Solana wallet SDK & real swap execution (new — built from 1 Dec 2026)
+
+ZYQTRA is not read-only: it executes real Solana trades, client-side.
+
+- **Wallet connect** — `@solana/wallet-adapter` stack (Phantom, Solflare, and any
+  Wallet-Standard wallet such as Backpack). The wallet modal lives in
+  `/terminal/execution` and `/terminal/settings`.
+- **Real DEX execution via Jupiter** — the Execution Simulator upgrades from
+  "simulate" to "Execute Swap": the live Jupiter quote is sent to
+  `/swap/v1/swap`, the returned versioned transaction is deserialized and
+  **signed in the browser** (never on the server — the API route receives only
+  the quote and a public key), then broadcast and confirmed via
+  `getSignatureStatuses`, with a Solscan link. This covers every aggregated AMM
+  Jupiter routes through: Raydium, Orca, Meteora, Pump.fun and more. The route
+  transparency panel shows each leg with its AMM label before you sign.
+- **Devnet demo wallet** — an in-app custom wallet adapter
+  (`DevnetDemoWalletAdapter`). Paste a 64-byte Solana keypair JSON (the
+  `solana-keygen` format) on `/terminal/settings`; it is stored only in your
+  browser's `localStorage`, never leaves the client, and all signing stays
+  client-side. Use it to demo the full connect → sign flow on devnet without a
+  browser extension. Note: Jupiter's devnet API is currently unavailable, so
+  devnet quoting/execution honestly reports `DEVNET_UNAVAILABLE` and disables
+  execution rather than faking results. Mainnet execution works end to end.
+
 ## Data sources (all real, all attributed)
 
 | Source | Use | Notes |
@@ -45,7 +69,9 @@ Deterministic and versioned (`CALC_VERSION` per module):
 - **Exit feasibility**: actual reverse quote; feasible/marginal/infeasible bands from configurable thresholds (`src/config/risk-thresholds.ts`).
 - **Risk engine**: rule-based, 4 states (LOW / MODERATE / HIGH CONCERN, INSUFFICIENT DATA), every reason quotes the threshold values used.
 
-55 unit tests cover quant edge cases, simulation edge cases, and data-integrity failure modes. `npm test`.
+60 unit tests cover quant edge cases, simulation edge cases, data-integrity
+failure modes, and the swap-tx route (validation, forwarding, upstream error
+mapping). `npm test`.
 
 ## Honest limitations
 
@@ -75,5 +101,7 @@ Next.js 15 (App Router) + TypeScript + Tailwind v4. Provider abstraction keeps e
 3. Market: live table + refresh
 4. Asset Scanner: search "SOL" → detail → Price History (range selector) → Volatility → Provenance tabs
 5. Execution Simulator: SOL / buy / 100 USDC → real Jupiter quote, impact, fees, reverse exit, risk classification with reasons
-6. Reports: generate Trade Brief → Copy as Markdown
-7. `/methodology` + `/data-sources` for the transparency story
+6. Connect wallet → **Execute Swap** → review route legs → sign in your wallet → confirmation + Solscan link (mainnet; real funds)
+7. Devnet demo: paste keypair JSON in Settings → connect "Devnet Demo Wallet" (no extension needed)
+8. Reports: generate Trade Brief → Copy as Markdown
+9. `/methodology` + `/data-sources` for the transparency story
