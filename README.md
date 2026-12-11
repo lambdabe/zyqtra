@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ZYQTRA — Market Risk Intelligence
 
-## Getting Started
+**Intelligence is power. Precision is control.**
 
-First, run the development server:
+ZYQTRA is a market risk intelligence terminal for Solana-oriented crypto traders. It connects market conditions, trade risk, and execution feasibility into one explainable, pre-trade decision workflow — built for the *Long Tail: Trading & Financial Markets with CoinGecko Data* track.
+
+ZYQTRA does not sell predictions. ZYQTRA provides clarity before commitment.
+
+## Live
+
+- App: https://zyqtra.vercel.app (or the URL printed by the latest deploy)
+- Source: https://github.com/lambdabe/zyqtra
+
+## What it does
+
+Five questions, one terminal:
+
+1. **What is happening in the market?** — `/terminal/overview` & `/terminal/market`: total market cap, 24h change, dominance, market breadth (top 250 universe, documented), live asset tables with provenance.
+2. **What is happening with this asset?** — `/terminal/assets`: search by name/symbol/ID; detail with price history (1/7/30/90d), annualized historical volatility, market activity, liquidity context, full data provenance.
+3. **How risky is the market environment?** — documented breadth + volatility context; every metric states its universe, currency, and interval.
+4. **What happens if I enter a position of this size?** — `/terminal/execution`: real Jupiter quote, price impact (provider-defined), disjoint fee breakdown, reverse-side exit quote, exit feasibility, deterministic 4-state risk classification with reasons.
+5. **Can I exit?** — exit feasibility from an actual reverse-side quote; `insufficient_data` when it isn't available, never extrapolated.
+
+**Trade Brief** (`/terminal/reports`): deterministic, byte-identical 14-section report preserving inputs, data snapshot, calculation versions, warnings, and provenance; exportable as Markdown.
+
+## Data sources (all real, all attributed)
+
+| Source | Use | Notes |
+|---|---|---|
+| CoinGecko Pro API | Global metrics, markets, search, market charts, coin detail | Server-side only, key never exposed; per-category TTL cache; provenance on every payload |
+| Jupiter lite-api `/swap/v1/quote` | Entry + reverse exit quotes, price impact, routes | Keyless, live |
+| Jupiter `/price/v3` | Reference prices | `/price/v2` is UA-blocked from Node — documented |
+| Solana RPC (JSON-RPC, no SDK) | Read-only balances, token accounts | Public RPC; degrades honestly to `insufficient_data` |
+
+Every metric carries: source, endpoint, retrieval timestamp, data timestamp, currency, calculation method, and freshness (`live` / `stale` / `insufficient_data` + reason code).
+
+## Quant engine (`src/lib/quant/`)
+
+Deterministic and versioned (`CALC_VERSION` per module):
+
+- **Returns**: `r_t = ln(P_t / P_{t-1})` — validated positive prices, ordered timestamps, duplicate dedupe.
+- **Volatility**: `σ = StdDev(r_t) × √N`, hourly N=8760 / daily N=365, sample std (ddof=1).
+- **Price impact**: Jupiter's provider-defined `priceImpactPct` and the computed `|Exec−Ref|/Ref` are tracked as separate definitions — never merged.
+- **Execution cost**: disjoint components (impact × notional, flat network fee, platform fee). Slippage tolerance is not a cost.
+- **Exit feasibility**: actual reverse quote; feasible/marginal/infeasible bands from configurable thresholds (`src/config/risk-thresholds.ts`).
+- **Risk engine**: rule-based, 4 states (LOW / MODERATE / HIGH CONCERN, INSUFFICIENT DATA), every reason quotes the threshold values used.
+
+55 unit tests cover quant edge cases, simulation edge cases, and data-integrity failure modes. `npm test`.
+
+## Honest limitations
+
+- Live volatility via Jupiter is `insufficient_data` (lite API has no accessible price history endpoint); the pipeline is exercised via CoinGecko in asset pages and tests.
+- Network fee is a flat 5000-lamport estimate (excludes priority fees).
+- Public Solana RPC rate limits may degrade wallet reads to `insufficient_data`.
+- Risk classification is a documented, configurable heuristic — not a prediction of future losses.
+
+## Setup
 
 ```bash
+npm install
+cp .env.example .env.local   # add COINGECKO_API_KEY
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Environment: `COINGECKO_API_KEY` (server-side only, CoinGecko Pro), `NEXT_PUBLIC_APP_URL`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Architecture
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js 15 (App Router) + TypeScript + Tailwind v4. Provider abstraction keeps external APIs out of UI: `coingecko.ts`, `jupiter.ts`, `solana.ts` behind typed envelopes `{ ok, data, error, provenance }`. Zod validation on every route. Secrets server-side only. See `/methodology` and `/data-sources` in the app for the full written documentation.
 
-## Learn More
+## Demo walkthrough
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Landing → **Explore Terminal**
+2. Overview: market cap, dominance, breadth with universe footnote
+3. Market: live table + refresh
+4. Asset Scanner: search "SOL" → detail → Price History (range selector) → Volatility → Provenance tabs
+5. Execution Simulator: SOL / buy / 100 USDC → real Jupiter quote, impact, fees, reverse exit, risk classification with reasons
+6. Reports: generate Trade Brief → Copy as Markdown
+7. `/methodology` + `/data-sources` for the transparency story
