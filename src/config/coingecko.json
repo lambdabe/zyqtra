@@ -1,0 +1,14 @@
+[
+  { "coingeckoId": "solana", "symbol": "SOL", "name": "Solana", "network": "solana", "solanaMint": "So11111111111111111111111111111111111111112" },
+  { "coingeckoId": "wrapped-solana", "symbol": "wSOL", "name": "Wrapped Solana", "network": "solana", "solanaMint": "So11111111111111111111111111111111111111112" },
+  { "coingeckoId": "usd-coin", "symbol": "USDC", "name": "USD Coin", "network": "solana", "solanaMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" },
+  { "coingeckoId": "tether", "symbol": "USDT", "name": "Tether", "network": "solana", "solanaMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" },
+  { "coingeckoId": "raydium", "symbol": "RAY", "name": "Raydium", "network": "solana", "solanaMint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R" },
+  { "coingeckoId": "jupiter-exchange-solana", "symbol": "JUP", "name": "Jupiter", "network": "solana", "solanaMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" },
+  { "coingeckoId": "bonk", "symbol": "BONK", "name": "Bonk", "network": "solana", "solanaMint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" },
+  { "coingeckoId": "jito-governance-token", "symbol": "JTO", "name": "Jito", "network": "solana", "solanaMint": "jtojtomepa8beP8AuQc6eXt5FdJLJ2tkis8KydFkE5nu" },
+  { "coingeckoId": "pyth-network", "symbol": "PYTH", "name": "Pyth Network", "network": "solana", "solanaMint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKmXj65huTGmC" },
+  { "coingeckoId": "dogwifcoin", "symbol": "WIF", "name": "dogwifhat", "network": "solana", "solanaMint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm" },
+  { "coingeckoId": "bitcoin", "symbol": "BTC", "name": "Bitcoin", "network": "bitcoin", "solanaMint": null },
+  { "coingeckoId": "ethereum", "symbol": "ETH", "name": "Ethereum", "network": "ethereum", "solanaMint": null }
+]
