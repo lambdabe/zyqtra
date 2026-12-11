@@ -7,7 +7,7 @@
  */
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
+import { ConnectionProvider, WalletProvider, WalletModalProvider } from "@solana/wallet-adapter-react";
 import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
 import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
 import { DevnetDemoWalletAdapter } from "./DevnetDemoWalletAdapter";
@@ -49,7 +49,7 @@ export function WalletProviders({ children }: { children: ReactNode }) {
     <DevnetContext.Provider value={{ devnet, setDevnet, endpoint }}>
       <ConnectionProvider endpoint={endpoint}>
         <WalletProvider wallets={wallets} autoConnect={false}>
-          {children}
+          <WalletModalProvider>{children}</WalletModalProvider>
         </WalletProvider>
       </ConnectionProvider>
     </DevnetContext.Provider>
