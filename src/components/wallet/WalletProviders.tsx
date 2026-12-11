@@ -7,7 +7,7 @@
  */
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { ConnectionProvider, WalletProvider, WalletModalProvider } from "@solana/wallet-adapter-react";
+import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
 import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
 import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
 import { DevnetDemoWalletAdapter } from "./DevnetDemoWalletAdapter";
@@ -15,6 +15,7 @@ import { DevnetDemoWalletAdapter } from "./DevnetDemoWalletAdapter";
 // WalletProvider via @solana/wallet-standard-wallet-adapter-react — no manual
 // StandardWalletAdapter registration is needed or exported in this version.
 import "@solana/wallet-adapter-react-ui/styles.css";
+import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
 import "./wallet-adapter-theme.css";
 
 const MAINNET_RPC = process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
