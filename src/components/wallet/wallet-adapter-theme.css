@@ -1,0 +1,93 @@
+/* Restyle @solana/wallet-adapter-react-ui to match ZYQTRA dark institutional tokens. */
+
+.wallet-adapter-modal-wrapper {
+  background: var(--graphite) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  color: var(--ivory) !important;
+  font-family: inherit !important;
+}
+
+.wallet-adapter-modal-title,
+.wallet-adapter-modal-content {
+  color: var(--ivory) !important;
+}
+
+.wallet-adapter-modal-list-more,
+.wallet-adapter-modal-list-more a {
+  color: var(--steel) !important;
+}
+
+.wallet-adapter-modal-list li {
+  background: var(--slate) !important;
+  border: 1px solid var(--border) !important;
+  margin-bottom: 6px;
+}
+
+.wallet-adapter-modal-list li:hover {
+  background: var(--slate) !important;
+  border-color: var(--steel) !important;
+}
+
+.wallet-adapter-modal-list li .wallet-adapter-modal-list-item-name {
+  color: var(--ivory) !important;
+}
+
+.wallet-adapter-modal-button-close {
+  background: var(--slate) !important;
+}
+
+.wallet-adapter-modal-button-close svg path {
+  fill: var(--steel) !important;
+}
+
+.wallet-adapter-modal-container {
+  background: rgba(10, 13, 18, 0.8) !important;
+}
+
+.wallet-adapter-button {
+  background: var(--slate) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--ivory) !important;
+  border-radius: 6px !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  height: auto !important;
+  padding: 6px 12px !important;
+}
+
+.wallet-adapter-button:hover:not(:disabled) {
+  border-color: var(--steel) !important;
+}
+
+.wallet-adapter-button-trigger {
+  background: var(--slate) !important;
+}
+
+.wallet-adapter-button[disabled] {
+  color: var(--steel) !important;
+  background: var(--slate) !important;
+}
+
+.wallet-adapter-modal-input input {
+  background: var(--obsidian) !important;
+  color: var(--ivory) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.wallet-adapter-modal-middle {
+  color: var(--steel) !important;
+}
+
+.wallet-adapter-modal-error,
+.wallet-adapter-modal-progress {
+  color: var(--steel) !important;
+}
+
+.wallet-adapter-modal-secondary {
+  color: var(--champagne) !important;
+}
+
+.wallet-adapter-modal-dialog-close-button {
+  background: var(--slate) !important;
+}

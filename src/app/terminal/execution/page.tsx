@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import COINGECKO from "@/config/coingecko.json";
 import { Panel, RiskStateBadge, StateMessage, ProvenanceRow, fmtUsd, fmtPct, fmtNum } from "@/components/execution/panels";
+import { SwapExecution, type SwapQuoteInfo } from "@/components/execution/swap-execution";
+import { useDevnet } from "@/components/wallet/WalletProviders";
 import { cn } from "@/lib/utils";
 
 const SOLANA_TOKENS = (COINGECKO as Array<{ coingeckoId: string; symbol: string; name: string; solanaMint: string | null }>).filter(
@@ -27,6 +29,7 @@ interface SimResponse {
 const LOCALSTORAGE_KEY = "zyqtra:last-simulation";
 
 export default function ExecutionPage() {
+  const { devnet, setDevnet } = useDevnet();
   const [assetId, setAssetId] = useState(SOLANA_TOKENS[0]?.coingeckoId ?? "");
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [amount, setAmount] = useState("");
@@ -95,6 +98,26 @@ export default function ExecutionPage() {
   const risk = useMemo(() => (snap?.risk ?? null) as Record<string, unknown> | null, [snap]);
   const forward = useMemo(() => (snap?.forwardQuote ?? null) as QuoteSide | null, [snap]);
   const warnings = useMemo(() => (snap?.warnings ?? []) as string[], [snap]);
+  const routePlan = useMemo(
+    () => ((forward?.quote?.routePlan ?? []) as Array<{ swapInfo?: { label?: string }; inputMint?: string; outputMint?: string; inAmount?: string; outAmount?: string }>),
+    [forward],
+  );
+
+  const swapQuoteInfo = useMemo<SwapQuoteInfo | null>(() => {
+    if (!forward?.quote || !result?.ok || !result.asset) return null;
+    const q = forward.quote as SwapQuoteInfo["quote"];
+    const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+    const assetDecimals = result.asset.decimals ?? null;
+    const outputIsAsset = q.outputMint === result.asset.mint;
+    const inputIsAsset = q.inputMint === result.asset.mint;
+    return {
+      quote: q,
+      assetSymbol: result.asset.symbol,
+      inputDecimals: inputIsAsset ? assetDecimals : q.inputMint === USDC ? 6 : q.inputMint === "So11111111111111111111111111111111111111112" ? 9 : null,
+      outputDecimals: outputIsAsset ? assetDecimals : q.outputMint === USDC ? 6 : q.outputMint === "So11111111111111111111111111111111111111112" ? 9 : null,
+    };
+  }, [forward, result]);
+
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-6">
@@ -102,6 +125,30 @@ export default function ExecutionPage() {
       <p className="text-xs text-steel">
         Simulation only — no transactions are signed or sent. Buy = spend USDC; Sell = spend the asset.
       </p>
+
+      <Panel title="Network">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={devnet}
+            onClick={() => setDevnet(!devnet)}
+            className={cn("btn", devnet ? "btn-primary" : "btn-ghost")}
+          >
+            {devnet ? "DEVNET" : "MAINNET"}
+          </button>
+          <span className="text-xs text-steel">
+            {devnet
+              ? "Devnet mode — connection uses api.devnet.solana.com. Note: devnet USDC/SOL liquidity is thin."
+              : "Mainnet mode — swaps execute for real. Always review the confirmation panel."}
+          </span>
+        </div>
+        {devnet ? (
+          <p className="mt-2 text-xs text-[var(--warning)]">
+            Jupiter devnet API (api.devnet.jup.ag) is not responding — devnet quoting and execution are disabled until it recovers.
+          </p>
+        ) : null}
+      </Panel>
 
       <Panel title="Simulation parameters">
         <div className="grid gap-4">
@@ -188,6 +235,29 @@ export default function ExecutionPage() {
             {forward?.provenance ? <ProvenanceRow {...forward.provenance} /> : null}
           </Panel>
 
+          <Panel title="Aggregated route">
+            <p className="mb-2 text-xs text-steel">
+              Jupiter aggregates Raydium, Orca, Meteora, Pump.fun AMM and others — legs below show each hop in route order.
+            </p>
+            {routePlan.length === 0 ? (
+              <StateMessage kind="empty" message="No route data in the current quote." />
+            ) : (
+              <ol className="space-y-2">
+                {routePlan.map((leg, i) => (
+                  <li key={i} className="grid grid-cols-[24px_1fr] items-start gap-2 text-sm">
+                    <span className="font-mono-num text-steel text-xs pt-1">{i + 1}.</span>
+                    <div>
+                      <span className="tag">{leg.swapInfo?.label ?? "unknown AMM"}</span>
+                      <p className="font-mono-num text-xs text-steel mt-1">
+                        in {leg.inAmount ?? "—"} → out {leg.outAmount ?? "—"}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Panel>
+
           <Panel title="Price impact">
             <dl className="grid grid-cols-2 gap-y-2 text-sm">
               <dt className="text-steel">Provider (Jupiter)</dt>
@@ -261,6 +331,8 @@ export default function ExecutionPage() {
             ))}
             <p className="mt-2 text-xs text-steel">Snapshot taken at {String(snap.simulatedAt)} · {String(snap.CALC_VERSION)}</p>
           </Panel>
+
+          <SwapExecution quoteInfo={swapQuoteInfo} />
         </div>
       ) : null}
     </div>
