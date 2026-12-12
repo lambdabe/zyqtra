@@ -53,10 +53,10 @@ describe("jupiter provider data integrity", () => {
   });
 
   it("HTTP error → JupiterError HTTP_ERROR with status", async () => {
-    mockFetchOnce(() => jsonRes({ error: "rate limited" }, 429));
+    mockFetchOnce(() => jsonRes({ error: "rate limited" }, 503));
     await expect(fetchQuote({ inputMint: "A", outputMint: "B", amountRaw: "1", slippageBps: 50 })).rejects.toMatchObject({
       code: "HTTP_ERROR",
-      httpStatus: 429,
+      httpStatus: 503,
     });
   });
 
