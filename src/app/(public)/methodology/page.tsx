@@ -100,7 +100,7 @@ export default function MethodologyPage() {
           </p>
           <Formula>impact % = |Execution − Reference| / Reference × 100</Formula>
           <p>
-            In the Execution Simulator, the Execution price is obtained from a live Jupiter
+            In the Trading Execution module, the Execution price is obtained from a live Jupiter
             lite-api quote for the intended size, and the Reference price is the comparable quote at
             the pre-trade state. Impact is reported as a magnitude (absolute value): the terminal is
             direction-agnostic about adverse selection and does not treat favorable deviation as a

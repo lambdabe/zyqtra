@@ -27,7 +27,7 @@ const MODULES = [
     body: "Systematic screening across the asset universe. Each candidate carries source, endpoint, timestamp and freshness, plus a risk state from the four-state classifier.",
   },
   {
-    name: "Execution Simulator",
+    name: "Trading Execution",
     href: "/terminal/execution",
     body: "Pre-trade measurement: price impact as |Execution − Reference| / Reference × 100, and exit feasibility validated against a live reverse quote from Jupiter lite-api.",
   },

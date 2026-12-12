@@ -7,7 +7,7 @@ const NAV_ITEMS = [
   { href: "/terminal/overview", label: "Overview" },
   { href: "/terminal/market", label: "Market" },
   { href: "/terminal/assets", label: "Asset Scanner" },
-  { href: "/terminal/execution", label: "Execution Simulator" },
+  { href: "/terminal/execution", label: "Trading Execution" },
   { href: "/terminal/exposure", label: "Exposure" },
   { href: "/terminal/reports", label: "Reports" },
   { href: "/terminal/settings", label: "Settings" },

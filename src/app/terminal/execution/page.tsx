@@ -1,11 +1,42 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import COINGECKO from "@/config/coingecko.json";
 import { Panel, RiskStateBadge, StateMessage, ProvenanceRow, fmtUsd, fmtPct, fmtNum } from "@/components/execution/panels";
 import { SwapExecution, type SwapQuoteInfo } from "@/components/execution/swap-execution";
 import { useDevnet } from "@/components/wallet/WalletProviders";
 import { cn } from "@/lib/utils";
+
+type Riser = {
+  poolName: string;
+  poolAddress: string;
+  baseSymbol: string;
+  priceUsd: number;
+  change24hPct: number;
+  liquidityUsd: number;
+  volume24hUsd: number;
+  transactions24h: number;
+  volLiqRatio: number;
+  risk: string;
+};
+
+type RisersResponse = {
+  ok: boolean;
+  data?: {
+    poolsScreened: number;
+    poolsPassing: number;
+    poolsScreenedOut: number;
+    risers: Riser[];
+  };
+  error?: { code: string; message: string };
+};
+
+const RISK_CLASS: Record<string, string> = {
+  low: "status-low",
+  moderate: "status-moderate",
+  elevated: "status-high",
+};
 
 const SOLANA_TOKENS = (COINGECKO as Array<{ coingeckoId: string; symbol: string; name: string; solanaMint: string | null }>).filter(
   (t) => t.solanaMint !== null,
@@ -38,6 +69,18 @@ export default function ExecutionPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SimResponse | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
+  const [risers, setRisers] = useState<RisersResponse | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const r = await fetch("/api/market/risers").then((res) => res.json() as Promise<RisersResponse>);
+      if (alive) setRisers(r);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const amountUnit = side === "buy" ? "USD (quote currency)" : "token units";
 
@@ -121,10 +164,64 @@ export default function ExecutionPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-6">
-      <h1 className="text-lg font-semibold text-accent">Execution Simulator</h1>
+      <h1 className="text-lg font-semibold text-accent">Trading Execution</h1>
       <p className="text-xs text-steel">
         Simulation only — no transactions are signed or sent. Buy = spend USDC; Sell = spend the asset.
       </p>
+
+      <Panel title="Rising with deep liquidity">
+        <p className="text-xs text-steel">
+          Solana pools up over the last 24h that also pass the liquidity screen — pool reserve ≥ $150k,
+          turnover sanity, and real transaction flow. A screen for tradability, not a recommendation.
+        </p>
+        {risers === null ? (
+          <p className="mt-3 text-xs text-steel">Screening pools…</p>
+        ) : !risers.ok ? (
+          <p className="mt-3 text-xs text-[var(--warning)]">
+            Pool screen unavailable right now — {risers.error?.code ?? "unknown error"}.
+          </p>
+        ) : risers.data && risers.data.risers.length === 0 ? (
+          <p className="mt-3 text-xs text-steel">
+            {risers.data.poolsScreened} pools screened. None passed the liquidity screen — the risers today
+            are thin pools. That is the honest result, not a bug.
+          </p>
+        ) : risers.data ? (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-[13px]">
+              <thead>
+                <tr className="text-left text-[10px] uppercase tracking-[0.14em] text-steel">
+                  <th className="pb-2 pr-3 font-medium">Token</th>
+                  <th className="pb-2 pr-3 font-medium">Price</th>
+                  <th className="pb-2 pr-3 font-medium">24h</th>
+                  <th className="pb-2 pr-3 font-medium">Liquidity</th>
+                  <th className="pb-2 pr-3 font-medium">24h volume</th>
+                  <th className="pb-2 pr-3 font-medium">Risk</th>
+                </tr>
+              </thead>
+              <tbody>
+                {risers.data.risers.map((r) => (
+                  <tr key={r.poolAddress ?? r.poolName} className="border-t border-[var(--border)]">
+                    <td className="py-2 pr-3 font-medium">{r.baseSymbol}</td>
+                    <td className="py-2 pr-3 font-mono-num">${r.priceUsd >= 1 ? r.priceUsd.toFixed(2) : r.priceUsd.toPrecision(4)}</td>
+                    <td className="py-2 pr-3 font-mono-num" style={{ color: r.change24hPct > 0 ? "var(--success)" : undefined }}>
+                      +{r.change24hPct.toFixed(1)}%
+                    </td>
+                    <td className="py-2 pr-3 font-mono-num">${fmtNum(r.liquidityUsd)}</td>
+                    <td className="py-2 pr-3 font-mono-num">${fmtNum(r.volume24hUsd)}</td>
+                    <td className="py-2 pr-3">
+                      <span className={`tag ${RISK_CLASS[r.risk] ?? ""}`}>{r.risk}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-2 text-[11px] text-steel">
+              {risers.data.poolsPassing} of {risers.data.poolsScreened} top-volume pools passed. Every pool that
+              failed the screen is a thin reserve, a wash-trade pattern, or a single-print pump.
+            </p>
+          </div>
+        ) : null}
+      </Panel>
 
       <Panel title="Network">
         <div className="flex items-center gap-3">

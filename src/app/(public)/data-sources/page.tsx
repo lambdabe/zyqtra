@@ -65,7 +65,7 @@ export default function DataSourcesPage() {
           <ProvenanceBadge source="Jupiter lite-api" />
         </div>
         <p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-steel">
-          Route-level swap quotes for the Solana ecosystem, used by the Execution Simulator for two
+          Route-level swap quotes for the Solana ecosystem, used by the Trading Execution module for two
           distinct purposes: the forward quote that defines the simulated execution price, and the
           reverse quote that validates exit feasibility (see{" "}
           <Link href="/methodology" className="text-accent hover:opacity-80">

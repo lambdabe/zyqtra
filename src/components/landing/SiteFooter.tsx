@@ -35,7 +35,7 @@ export function SiteFooter() {
               Overview
             </Link>
             <Link href="/terminal/execution" className="text-[13px] text-steel hover:text-ivory">
-              Execution Simulator
+              Trading Execution
             </Link>
           </div>
         </nav>
