@@ -231,7 +231,7 @@ export default function ExposurePage() {
               <ul className="list-disc pl-5 text-xs text-steel">
                 {data.unpricedTokens.map((t) => (
                   <li key={t.mint} className="font-mono-num">
-                    {t.symbol ?? "unknown"} <span className="text-steel">({t.mint})</span>
+                    {t.symbol ?? "unknown"} <span className="text-steel break-all">({t.mint})</span>
                   </li>
                 ))}
               </ul>

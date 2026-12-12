@@ -119,7 +119,7 @@ export default function ReportsPage() {
         <Panel title="Snapshot source">
           <dl className="grid grid-cols-2 gap-y-2 text-sm">
             <dt className="text-steel">Asset</dt>
-            <dd className="font-mono-num">{stored.asset?.symbol ?? String((stored.snapshot as Record<string, unknown>).asset ? ((stored.snapshot.asset as Record<string, unknown>).mint ?? "—") : "—")}</dd>
+            <dd className="font-mono-num break-all">{stored.asset?.symbol ?? String((stored.snapshot as Record<string, unknown>).asset ? ((stored.snapshot.asset as Record<string, unknown>).mint ?? "—") : "—")}</dd>
             <dt className="text-steel">Simulated at</dt>
             <dd className="font-mono-num">{String(stored.snapshot.simulatedAt ?? stored.savedAt)}</dd>
             <dt className="text-steel">Snapshot CALC_VERSION</dt>

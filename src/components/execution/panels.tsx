@@ -69,7 +69,7 @@ export function RiskStateBadge({ state }: { state: string }) {
 
 export function ProvenanceRow({ source, endpoint, retrievedAt }: { source: string; endpoint: string; retrievedAt: string }) {
   return (
-    <p className="text-xs text-steel font-mono-num">
+    <p className="text-xs text-steel font-mono-num break-all">
       {source} · {endpoint} · retrieved {retrievedAt}
     </p>
   );

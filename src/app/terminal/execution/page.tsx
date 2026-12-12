@@ -177,7 +177,7 @@ export default function ExecutionPage() {
   const forward = useMemo(() => (snap?.forwardQuote ?? null) as QuoteSide | null, [snap]);
   const warnings = useMemo(() => (snap?.warnings ?? []) as string[], [snap]);
   const routePlan = useMemo(
-    () => ((forward?.quote?.routePlan ?? []) as Array<{ swapInfo?: { label?: string }; inputMint?: string; outputMint?: string; inAmount?: string; outAmount?: string }>),
+    () => ((forward?.quote?.routePlan ?? []) as Array<{ swapInfo?: { label?: string; inAmount?: string; outAmount?: string }; inputMint?: string; outputMint?: string; inAmount?: string; outAmount?: string }>),
     [forward],
   );
 
@@ -395,7 +395,7 @@ export default function ExecutionPage() {
           <Panel title="Quote summary">
             <dl className="grid grid-cols-2 gap-y-2 text-sm">
               <dt className="text-steel">Asset</dt>
-              <dd className="font-mono-num">{result.asset?.symbol ?? "unknown"} <span className="text-steel text-xs">({result.asset?.mint})</span></dd>
+              <dd className="font-mono-num min-w-0"><span className="break-all">{result.asset?.symbol ?? "unknown"}</span> <span className="text-steel text-xs break-all">({result.asset?.mint})</span></dd>
               <dt className="text-steel">Expected output</dt>
               <dd className="font-mono-num">{fmtNum(expected.outputAmountUnits as number | null)} units</dd>
               <dt className="text-steel">Reference price</dt>
@@ -423,8 +423,8 @@ export default function ExecutionPage() {
                     <span className="font-mono-num text-steel text-xs pt-1">{i + 1}.</span>
                     <div>
                       <span className="tag">{leg.swapInfo?.label ?? "unknown AMM"}</span>
-                      <p className="font-mono-num text-xs text-steel mt-1">
-                        in {leg.inAmount ?? "—"} → out {leg.outAmount ?? "—"}
+                      <p className="font-mono-num text-xs text-steel mt-1 break-all">
+                        in {leg.swapInfo?.inAmount ?? leg.inAmount ?? "—"} → out {leg.swapInfo?.outAmount ?? leg.outAmount ?? "—"}
                       </p>
                     </div>
                   </li>
