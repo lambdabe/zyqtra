@@ -14,7 +14,7 @@ export function TerminalPreview() {
       >
         <div className="flex items-center gap-2">
           <span className="font-mono-num text-[11px] tracking-[0.24em] text-ivory">ZYQTRA</span>
-          <span className="font-mono-num text-[10px] text-steel">/ EXECUTION SIMULATOR</span>
+          <span className="font-mono-num text-[10px] text-steel">/ TRADING EXECUTION</span>
         </div>
         <span className="tag font-mono-num text-[10px] status-low">DATA FEED ACTIVE</span>
       </div>
