@@ -16,8 +16,8 @@ export default function Home() {
         <section className="mx-auto max-w-[1200px] px-6 pb-20 pt-24 lg:px-8 lg:pt-32">
           <p className={SECTION_LABEL}>Market Risk Intelligence</p>
           <h1 className="mt-6 max-w-3xl text-4xl font-medium leading-[1.15] tracking-tight text-ivory sm:text-5xl lg:text-[56px]">
-            Intelligence is power.{" "}
-            <span className="text-accent">Precision is control.</span>
+            Risk you can check.{" "}
+            <span className="text-accent">Not vibes you must trust.</span>
           </h1>
           <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-steel">
             ZYQTRA is a market risk terminal for Solana digital assets. It measures what can be
