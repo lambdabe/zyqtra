@@ -59,9 +59,9 @@ export default function SettingsPage() {
       <Panel title={`Known Solana assets (${solanaTokens.length})`}>
         <ul className="text-sm font-mono-num space-y-1">
           {solanaTokens.map((t) => (
-            <li key={t.symbol} className="flex justify-between">
+            <li key={t.symbol} className="flex flex-wrap justify-between gap-x-3">
               <span>{t.symbol}</span>
-              <span className="text-steel text-xs">{t.solanaMint}</span>
+              <span className="text-steel text-xs break-all">{t.solanaMint}</span>
             </li>
           ))}
         </ul>

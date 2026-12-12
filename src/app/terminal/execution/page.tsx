@@ -360,7 +360,7 @@ export default function ExecutionPage() {
             <input id="amount" className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={side === "buy" ? "100" : "1.5"} disabled={loading} />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="grid gap-1">
               <label className="text-xs text-steel" htmlFor="slip">Slippage tolerance (%)</label>
               <input id="slip" className="input" inputMode="decimal" value={slippage} onChange={(e) => setSlippage(e.target.value)} disabled={loading} />

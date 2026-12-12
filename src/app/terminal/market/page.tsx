@@ -93,7 +93,7 @@ export default function TerminalMarketPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-lg font-semibold">Markets</h1>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
           {result.provenance ? (
             <ProvenanceBadge
               source={result.provenance.source}
@@ -102,7 +102,7 @@ export default function TerminalMarketPage() {
             />
           ) : null}
           <input
-            className="input w-56"
+            className="input w-full sm:w-56"
             placeholder="Filter by name or symbol…"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}

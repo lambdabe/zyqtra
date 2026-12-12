@@ -150,8 +150,8 @@ export default function ReportsPage() {
               <section key={s.n} className="border-t border-app pt-2">
                 <h3 className="text-sm text-accent">{s.title}</h3>
                 <p className="text-xs text-steel">status: {s.status}</p>
-                <ul className="list-disc pl-5 text-xs">
-                  {s.lines.map((l, i) => <li key={i}>{l}</li>)}
+                <ul className="list-disc pl-5 text-xs break-all">
+                  {s.lines.map((l, i) => <li key={i} className="break-all">{l}</li>)}
                 </ul>
               </section>
             ))}

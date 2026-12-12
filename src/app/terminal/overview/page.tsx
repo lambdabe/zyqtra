@@ -222,6 +222,7 @@ export default function TerminalOverviewPage() {
           <h2 className="text-sm font-semibold">Top 10 Assets</h2>
         </div>
         {overview.data.topMarkets.length > 0 ? (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wider text-steel">
@@ -256,6 +257,7 @@ export default function TerminalOverviewPage() {
               ))}
             </tbody>
           </table>
+          </div>
         ) : (
           <EmptyState title="No market data" description="Top assets could not be loaded." />
         )}
