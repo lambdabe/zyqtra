@@ -32,6 +32,12 @@ type RisersResponse = {
   error?: { code: string; message: string };
 };
 
+type TokenLookup = {
+  ok: boolean;
+  data?: { mint: string; symbol: string; name: string; decimals: number; usdPrice: number | null; icon: string | null };
+  error?: { status: number; reason: string };
+};
+
 const RISK_CLASS: Record<string, string> = {
   low: "status-low",
   moderate: "status-moderate",
@@ -70,6 +76,35 @@ export default function ExecutionPage() {
   const [result, setResult] = useState<SimResponse | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
   const [risers, setRisers] = useState<RisersResponse | null>(null);
+  const [mintInput, setMintInput] = useState("");
+  const [resolving, setResolving] = useState(false);
+  const [mintError, setMintError] = useState<string | null>(null);
+  const [customToken, setCustomToken] = useState<TokenLookup["data"] | null>(null);
+
+  const resolveMint = async () => {
+    setMintError(null);
+    setResolving(true);
+    setCustomToken(null);
+    try {
+      const r = await fetch(`/api/market/token?mint=${encodeURIComponent(mintInput.trim())}`).then(
+        (res) => res.json() as Promise<TokenLookup>,
+      );
+      if (r.ok && r.data) {
+        setCustomToken(r.data);
+        setAssetId("");
+      } else {
+        setMintError(
+          r.error?.reason === "not_listed"
+            ? "That mint is not listed on Jupiter — no route means no tradable check."
+            : r.error?.reason === "invalid_mint"
+              ? "Not a valid Solana mint address."
+              : "Lookup failed — try again.",
+        );
+      }
+    } finally {
+      setResolving(false);
+    }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -102,7 +137,7 @@ export default function ExecutionPage() {
     setResult(null);
     try {
       const body: Record<string, unknown> = {
-        coingeckoId: assetId,
+        ...(customToken ? { mint: customToken.mint } : { coingeckoId: assetId }),
         side,
         amount: Number(amount),
         slippageBps: Math.round(Number(slippage) * 100),
@@ -250,14 +285,57 @@ export default function ExecutionPage() {
       <Panel title="Simulation parameters">
         <div className="grid gap-4">
           <div className="grid gap-1">
-            <label className="text-xs text-steel" htmlFor="asset">Asset</label>
-            <select id="asset" className="input" value={assetId} onChange={(e) => setAssetId(e.target.value)} disabled={loading}>
-              {SOLANA_TOKENS.map((t) => (
-                <option key={t.coingeckoId} value={t.coingeckoId}>
-                  {t.symbol} — {t.name}
-                </option>
-              ))}
-            </select>
+            <label className="text-xs text-steel" htmlFor="asset">
+              {customToken ? "Asset (custom mint)" : "Asset"}
+            </label>
+            {customToken ? (
+              <div className="flex items-center gap-2">
+                <span className="tag" style={{ borderColor: "var(--champagne)" }}>
+                  {customToken.symbol} — {customToken.name}
+                </span>
+                <span className="font-mono-num text-[11px] text-steel">
+                  {customToken.usdPrice !== null ? `$${customToken.usdPrice.toPrecision(6)}` : "no live price"}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-ghost ml-auto"
+                  onClick={() => {
+                    setCustomToken(null);
+                    setMintInput("");
+                    setAssetId(SOLANA_TOKENS[0]?.coingeckoId ?? "");
+                  }}
+                >
+                  Use list
+                </button>
+              </div>
+            ) : (
+              <select id="asset" className="input" value={assetId} onChange={(e) => setAssetId(e.target.value)} disabled={loading}>
+                {SOLANA_TOKENS.map((t) => (
+                  <option key={t.coingeckoId} value={t.coingeckoId}>
+                    {t.symbol} — {t.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            <div className="mt-2 flex gap-2">
+              <input
+                className="input flex-1"
+                placeholder="…or paste any token contract (mint) address"
+                value={mintInput}
+                onChange={(e) => setMintInput(e.target.value)}
+                aria-label="Token mint address"
+                disabled={loading}
+              />
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => void resolveMint()}
+                disabled={resolving || mintInput.trim() === "" || loading}
+              >
+                {resolving ? "Resolving…" : "Check token"}
+              </button>
+            </div>
+            {mintError ? <p className="text-xs text-[var(--danger)]">{mintError}</p> : null}
           </div>
 
           <div className="grid gap-1">
