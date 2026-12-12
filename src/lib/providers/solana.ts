@@ -64,31 +64,61 @@ export interface TokenHolding {
 }
 
 export async function getParsedTokenAccountsByOwner(address: string): Promise<TokenHolding[]> {
-  const result = await rpc<{
-    value: Array<{
-      account: {
-        data: {
-          parsed?: {
-            info?: { mint?: string; tokenAmount?: { amount?: string; decimals?: number; uiAmount?: number | null } };
+  // Query BOTH token programs (SPL Token + Token-2022) and aggregate per mint.
+  const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+  const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+  const byMint = new Map<string, TokenHolding>();
+  const programs: Array<{ programId: string; label: string }> = [
+    { programId: TOKEN_PROGRAM, label: "spl-token" },
+    { programId: TOKEN_2022, label: "token-2022" },
+  ];
+  const failures: string[] = [];
+  const results = await Promise.allSettled(
+    programs.map(async ({ programId, label }) => {
+      const result = await rpc<{
+        value: Array<{
+          account: {
+            data: {
+              parsed?: {
+                info?: { mint?: string; tokenAmount?: { amount?: string; decimals?: number; uiAmount?: number | null } };
+              };
+            };
           };
-        };
-      };
-    }>;
-  }>("getParsedTokenAccountsByOwner", [
-    address,
-    { encoding: "jsonParsed", commitment: "confirmed" },
-  ]);
-
-  const holdings: TokenHolding[] = [];
-  for (const acc of result?.value ?? []) {
-    const info = acc?.account?.data?.parsed?.info;
-    if (!info?.mint || !info?.tokenAmount?.amount) continue;
-    holdings.push({
-      mint: info.mint,
-      amountRaw: info.tokenAmount.amount,
-      decimals: info.tokenAmount.decimals ?? 0,
-      uiAmount: info.tokenAmount.uiAmount ?? null,
-    });
+        }>;
+      }>("getTokenAccountsByOwner", [address, { programId }, { encoding: "jsonParsed", commitment: "confirmed" }]);
+      if (!Array.isArray(result?.value)) throw new SolanaError("MALFORMED", `Solana RPC (${label}) response missing value array`);
+      return result.value;
+    }),
+  );
+  results.forEach((r, i) => {
+    if (r.status === "rejected") {
+      failures.push(`${programs[i].label}: ${r.reason instanceof SolanaError ? `${r.reason.code}: ${r.reason.message}` : String(r.reason)}`);
+      return;
+    }
+    for (const acc of r.value) {
+      const info = acc?.account?.data?.parsed?.info;
+      if (!info?.mint || !info?.tokenAmount?.amount) continue;
+      const amountRaw = info.tokenAmount.amount;
+      const existing = byMint.get(info.mint);
+      if (existing) {
+        try {
+          existing.amountRaw = (BigInt(existing.amountRaw) + BigInt(amountRaw)).toString();
+          existing.uiAmount = null; // aggregate: uiAmount re-derived by caller from amountRaw+decimals
+        } catch {
+          existing.uiAmount = null;
+        }
+      } else {
+        byMint.set(info.mint, {
+          mint: info.mint,
+          amountRaw,
+          decimals: info.tokenAmount.decimals ?? 0,
+          uiAmount: info.tokenAmount.uiAmount ?? null,
+        });
+      }
+    }
+  });
+  if (byMint.size === 0 && failures.length === programs.length) {
+    throw new SolanaError("RPC_ERROR", `Solana RPC getTokenAccountsByOwner failed for all token programs: ${failures.join(" | ")}`);
   }
-  return holdings;
+  return [...byMint.values()];
 }

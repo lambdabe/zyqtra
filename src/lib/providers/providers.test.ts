@@ -121,20 +121,25 @@ describe("solana provider data integrity", () => {
     await expect(getBalance("addr")).rejects.toMatchObject({ code: "TIMEOUT" });
   });
 
-  it("parsed token accounts mapped; malformed entries skipped", async () => {
-    mockFetchOnce(() =>
-      jsonRes({
-        jsonrpc: "2.0",
-        id: 1,
-        result: {
-          value: [
-            { account: { data: { parsed: { info: { mint: "M1", tokenAmount: { amount: "10", decimals: 2, uiAmount: 0.1 } } } } } },
-            { account: { data: { parsed: {} } } },
-          ],
-        },
-      }),
-    );
+  it("parsed token accounts: both programs queried, same-mint accounts aggregated, malformed entries skipped", async () => {
+    const account = (mint: string, amount: string, uiAmount: number | null) => ({
+      account: { data: { parsed: { info: { mint, tokenAmount: { amount, decimals: 2, uiAmount } } } } },
+    });
+    const impl = (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? "{}")) as { params?: unknown[] };
+      const programId = (body.params?.[1] as { programId?: string } | undefined)?.programId;
+      const value =
+        programId === "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+          ? [account("M1", "10", 0.1), account("M2", "7", 0.07)]
+          : [account("M1", "10", 0.1), { account: { data: { parsed: {} } } }];
+      return jsonRes({ jsonrpc: "2.0", id: 1, result: { value } });
+    };
+    globalThis.fetch = vi.fn(impl) as unknown as typeof fetch;
     const holdings = await getParsedTokenAccountsByOwner("addr");
-    expect(holdings).toEqual([{ mint: "M1", amountRaw: "10", decimals: 2, uiAmount: 0.1 }]);
+    // Same mint across programs aggregated (uiAmount re-derived downstream); malformed entry skipped.
+    expect(holdings).toEqual([
+      { mint: "M1", amountRaw: "20", decimals: 2, uiAmount: null },
+      { mint: "M2", amountRaw: "7", decimals: 2, uiAmount: 0.07 },
+    ]);
   });
 });

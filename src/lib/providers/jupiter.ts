@@ -50,6 +50,28 @@ async function jupFetch(path: string): Promise<unknown> {
   }
   clearTimeout(timer);
   if (!res.ok) {
+    if (res.status === 429) {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+        let retry: Response;
+        try {
+          retry = await fetch(endpoint, { signal: controller.signal, headers: { accept: "application/json" } });
+        } catch {
+          throw new JupiterError("TIMEOUT", `Jupiter request timed out after retries: ${path}`);
+        }
+        if (retry.ok) {
+          try {
+            return await retry.json();
+          } catch {
+            throw new JupiterError("MALFORMED", `Jupiter returned non-JSON body on ${path}`);
+          }
+        }
+        if (retry.status !== 429) {
+          throw new JupiterError("HTTP_ERROR", `Jupiter HTTP ${retry.status} on ${path}`, retry.status);
+        }
+      }
+      throw new JupiterError("HTTP_ERROR", `Jupiter rate-limited (429) after retries on ${path}`, 429);
+    }
     throw new JupiterError("HTTP_ERROR", `Jupiter HTTP ${res.status} on ${path}`, res.status);
   }
   try {
@@ -167,4 +189,55 @@ export async function fetchTokenInfo(mint: string): Promise<TokenInfo | null> {
 /** Latest USD price from /price/v3, or null. */
 export async function fetchPrice(mint: string): Promise<number | null> {
   return (await fetchTokenInfo(mint))?.usdPrice ?? null;
+}
+
+/** Batched prices: /price/v3 accepts comma-separated ids (up to 100). */
+export async function fetchPricesBatch(mints: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  const uniq = [...new Set(mints)];
+  for (let i = 0; i < uniq.length; i += 100) {
+    const batch = uniq.slice(i, i + 100);
+    const ids = batch.join(",");
+    const data = (await jupFetch(`/price/v3?ids=${encodeURIComponent(ids)}`)) as Record<
+      string,
+      { usdPrice?: number }
+    >;
+    for (const m of batch) {
+      const p = data?.[m]?.usdPrice;
+      if (typeof p === "number" && Number.isFinite(p)) out.set(m, p);
+    }
+  }
+  return out;
+}
+
+export interface JupiterTokenMeta {
+  id: string;
+  symbol: string | null;
+  name: string | null;
+  icon: string | null;
+  usdPrice: number | null;
+}
+
+/** Batched token metadata (symbol/name/icon/price) via /tokens/v2/search (up to 100 ids). */
+export async function fetchTokensMetaBatch(mints: string[]): Promise<Map<string, JupiterTokenMeta>> {
+  const out = new Map<string, JupiterTokenMeta>();
+  const uniq = [...new Set(mints)];
+  for (let i = 0; i < uniq.length; i += 100) {
+    const batch = uniq.slice(i, i + 100);
+    const ids = batch.join(",");
+    const data = (await jupFetch(`/tokens/v2/search?query=${encodeURIComponent(ids)}`)) as unknown[];
+    if (!Array.isArray(data)) continue;
+    for (const t of data) {
+      const o = t as Record<string, unknown>;
+      if (typeof o?.id !== "string") continue;
+      out.set(o.id, {
+        id: o.id,
+        symbol: typeof o.symbol === "string" ? o.symbol : null,
+        name: typeof o.name === "string" ? o.name : null,
+        icon: typeof o.icon === "string" ? o.icon : null,
+        usdPrice: typeof o.usdPrice === "number" ? o.usdPrice : null,
+      });
+    }
+  }
+  return out;
 }
